@@ -1,0 +1,88 @@
+@page "/authors/create"
+@page "/authors/edit/{Id:int}"
+@using LibraryCatalog.Models
+@using LibraryCatalog.Repositories
+@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize(Roles = "Admin")]
+@rendermode InteractiveServer
+@inject IAuthorRepository AuthorRepo
+@inject NavigationManager Nav
+
+<PageTitle>@(IsEditMode ? "Ndrysho Autor" : "Shto Autor të Ri") - LibraryCatalog</PageTitle>
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="glass-card p-4 p-md-5">
+            <div class="d-flex align-items-center gap-3 mb-4">
+                <div class="brand-icon">
+                    <i class="bi @(IsEditMode ? "bi-person-gear" : "bi-person-plus-fill")"></i>
+                </div>
+                <div>
+                    <h2 class="fw-bold mb-1">@(IsEditMode ? "Ndrysho Emrin e Autorit" : "Shto Autor të Ri")</h2>
+                    <p class="text-secondary small mb-0">Shkruani emrin e plotë të autorit.</p>
+                </div>
+            </div>
+
+            <EditForm Model="author" OnValidSubmit="HandleSubmit">
+                <DataAnnotationsValidator />
+
+                <div class="mb-4">
+                    <label class="form-label">Emri dhe Mbiemri i Autorit</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-transparent border-end-0 border-secondary border-opacity-25 text-secondary">
+                            <i class="bi bi-person"></i>
+                        </span>
+                        <InputText class="form-control border-start-0 ps-0" placeholder="p.sh. J.K. Rowling" @bind-Value="author.Name" />
+                    </div>
+                    <ValidationMessage For="@(() => author.Name)" class="text-danger small mt-1" />
+                </div>
+
+                <div class="d-flex justify-content-end gap-2 pt-3 border-top border-secondary border-opacity-10">
+                    <a href="/authors" class="btn btn-outline-custom">
+                        <i class="bi bi-x-circle me-1"></i> Anulo
+                    </a>
+                    <button type="submit" class="btn btn-gradient px-4">
+                        <i class="bi bi-check-circle me-1"></i> Ruaj Autorin
+                    </button>
+                </div>
+            </EditForm>
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter]
+    public int? Id { get; set; }
+
+    private bool IsEditMode => Id.HasValue;
+
+    private Author author = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (IsEditMode)
+        {
+            var existing = await AuthorRepo.GetByIdAsync(Id!.Value);
+            if (existing is null)
+            {
+                Nav.NavigateTo("/authors");
+                return;
+            }
+            author = existing;
+        }
+    }
+
+    private async Task HandleSubmit()
+    {
+        if (IsEditMode)
+        {
+            await AuthorRepo.UpdateAsync(author);
+        }
+        else
+        {
+            await AuthorRepo.AddAsync(author);
+        }
+
+        Nav.NavigateTo("/authors");
+    }
+}

@@ -1,0 +1,104 @@
+@page "/account/login"
+@using System.ComponentModel.DataAnnotations
+@using LibraryCatalog.Data
+@using Microsoft.AspNetCore.Identity
+@inject SignInManager<ApplicationUser> SignInManager
+@inject NavigationManager Nav
+
+<PageTitle>Hyrje në Llogari - LibraryCatalog</PageTitle>
+
+<div class="row justify-content-center py-4">
+    <div class="col-md-8 col-lg-5">
+        <div class="glass-card p-4 p-md-5">
+            <div class="text-center mb-4">
+                <div class="brand-icon mx-auto mb-3" style="width: 52px; height: 52px; font-size: 1.6rem;">
+                    <i class="bi bi-box-arrow-in-right"></i>
+                </div>
+                <h3 class="fw-bold mb-1">Hyrje në Llogari</h3>
+                <p class="text-secondary small">Shkruani kredencialet tuaja për të hyrë në sistem</p>
+            </div>
+
+            <EditForm Model="loginModel" method="post" OnValidSubmit="HandleLogin" FormName="loginForm" data-enhance="false">
+                <DataAnnotationsValidator />
+
+                @if (!string.IsNullOrEmpty(_errorMessage))
+                {
+                    <div class="alert alert-danger d-flex align-items-center gap-2 mb-3">
+                        <i class="bi bi-exclamation-circle-fill"></i>
+                        <span>@_errorMessage</span>
+                    </div>
+                }
+
+                <div class="mb-3">
+                    <label class="form-label">Adresa Email</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-transparent border-end-0 border-secondary border-opacity-25 text-secondary">
+                            <i class="bi bi-envelope"></i>
+                        </span>
+                        <InputText class="form-control border-start-0 ps-0" placeholder="emri@shembull.com" @bind-Value="loginModel.Email" />
+                    </div>
+                    <ValidationMessage For="@(() => loginModel.Email)" class="text-danger small mt-1" />
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label">Fjalëkalimi</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-transparent border-end-0 border-secondary border-opacity-25 text-secondary">
+                            <i class="bi bi-lock"></i>
+                        </span>
+                        <InputText type="password" class="form-control border-start-0 ps-0" placeholder="••••••••" @bind-Value="loginModel.Password" />
+                    </div>
+                    <ValidationMessage For="@(() => loginModel.Password)" class="text-danger small mt-1" />
+                </div>
+
+                <button type="submit" class="btn btn-gradient w-100 py-2 justify-content-center mb-3">
+                    <i class="bi bi-box-arrow-in-right me-1"></i> Hyr në Llogari
+                </button>
+            </EditForm>
+
+            <div class="text-center mt-4 pt-3 border-top border-secondary border-opacity-10">
+                <span class="text-secondary small">Nuk keni ende llogari? </span>
+                <a href="/account/register" class="text-decoration-none fw-semibold" style="color: #818cf8;">Regjistrohu këtu</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    [SupplyParameterFromForm]
+    private LoginModel loginModel { get; set; } = default!;
+
+    private string? _errorMessage;
+
+    protected override void OnInitialized()
+    {
+        loginModel ??= new();
+    }
+    
+
+    private async Task HandleLogin()
+    {
+        _errorMessage = null;
+
+        var result = await SignInManager.PasswordSignInAsync(
+            loginModel.Email, loginModel.Password, isPersistent: true, lockoutOnFailure: false);
+
+        if (result.Succeeded)
+        {
+            Nav.NavigateTo("/", forceLoad: true);
+        }
+        else
+        {
+            _errorMessage = "Email ose fjalëkalim i pasaktë.";
+        }
+    }
+
+    public class LoginModel
+    {
+        [Required(ErrorMessage = "Email është i detyrueshëm"), EmailAddress(ErrorMessage = "Format jo valid email-i")]
+        public string Email { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Fjalëkalimi është i detyrueshëm")]
+        public string Password { get; set; } = string.Empty;
+    }
+}

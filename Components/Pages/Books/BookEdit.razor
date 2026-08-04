@@ -1,0 +1,168 @@
+@page "/books/create"
+@page "/books/edit/{Id:int}"
+@using LibraryCatalog.Models
+@using LibraryCatalog.Repositories
+@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize(Roles = "Admin")]
+@rendermode InteractiveServer
+@inject IBookRepository BookRepo
+@inject IAuthorRepository AuthorRepo
+@inject NavigationManager Nav
+
+<PageTitle>@(IsEditMode ? "Ndrysho Libër" : "Shto Libër të Ri") - LibraryCatalog</PageTitle>
+
+<div class="row justify-content-center">
+    <div class="col-lg-8 col-xl-7">
+        <div class="glass-card p-4 p-md-5">
+            <div class="d-flex align-items-center gap-3 mb-4">
+                <div class="brand-icon">
+                    <i class="bi @(IsEditMode ? "bi-pencil-square" : "bi-journal-plus")"></i>
+                </div>
+                <div>
+                    <h2 class="fw-bold mb-1">@(IsEditMode ? "Ndrysho Të Dhënat e Librit" : "Shto Libër të Ri në Katalog")</h2>
+                    <p class="text-secondary small mb-0">Plotësoni me kujdes të dhënat më poshtë për librin.</p>
+                </div>
+            </div>
+
+            @if (authors is null)
+            {
+                <div class="text-center py-5">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Duke ngarkuar...</span>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <EditForm Model="book" OnValidSubmit="HandleSubmit">
+                    <DataAnnotationsValidator />
+                    
+                    @if (!string.IsNullOrEmpty(errorMessage))
+                    {
+                        <div class="alert alert-danger d-flex align-items-center gap-2 mb-4">
+                            <i class="bi bi-exclamation-triangle-fill fs-5"></i>
+                            <span>@errorMessage</span>
+                        </div>
+                    }
+
+                    <div class="mb-3">
+                        <label class="form-label">Titulli i Librit</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-transparent border-end-0 border-secondary border-opacity-25 text-secondary">
+                                <i class="bi bi-book"></i>
+                            </span>
+                            <InputText class="form-control border-start-0 ps-0" placeholder="p.sh. The Hobbit" @bind-Value="book.Title" />
+                        </div>
+                        <ValidationMessage For="@(() => book.Title)" class="text-danger small mt-1" />
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Autori</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-transparent border-end-0 border-secondary border-opacity-25 text-secondary">
+                                    <i class="bi bi-person"></i>
+                                </span>
+                                <InputSelect class="form-select border-start-0 ps-0" @bind-Value="book.AuthorId">
+                                    <option value="0">-- Zgjidh Autorin --</option>
+                                    @foreach (var author in authors)
+                                    {
+                                        <option value="@author.Id">@author.Name</option>
+                                    }
+                                </InputSelect>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Zhanri</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-transparent border-end-0 border-secondary border-opacity-25 text-secondary">
+                                    <i class="bi bi-tag"></i>
+                                </span>
+                                <InputText class="form-control border-start-0 ps-0" placeholder="p.sh. Fantasy, Dystopian" @bind-Value="book.Genre" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label">Viti i Botimit</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-transparent border-end-0 border-secondary border-opacity-25 text-secondary">
+                                    <i class="bi bi-calendar3"></i>
+                                </span>
+                                <InputNumber class="form-control border-start-0 ps-0" @bind-Value="book.PublishedYear" />
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Numri ISBN</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-transparent border-end-0 border-secondary border-opacity-25 text-secondary">
+                                    <i class="bi bi-barcode"></i>
+                                </span>
+                                <InputText class="form-control border-start-0 ps-0" placeholder="p.sh. 978-0547928227" @bind-Value="book.Isbn" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2 pt-3 border-top border-secondary border-opacity-10">
+                        <a href="/books" class="btn btn-outline-custom">
+                            <i class="bi bi-x-circle me-1"></i> Anulo
+                        </a>
+                        <button type="submit" class="btn btn-gradient px-4">
+                            <i class="bi bi-check-circle me-1"></i> Ruaj Librin
+                        </button>
+                    </div>
+                </EditForm>
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter]
+    public int? Id { get; set; }
+
+    private bool IsEditMode => Id.HasValue;
+
+    private Book book = new();
+    private List<Author>? authors;
+    private string? errorMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        authors = await AuthorRepo.GetAllAsync();
+
+        if (IsEditMode)
+        {
+            var existing = await BookRepo.GetByIdAsync(Id!.Value);
+            if (existing is null)
+            {
+                Nav.NavigateTo("/books");
+                return;
+            }
+            book = existing;
+        }
+    }
+
+    private async Task HandleSubmit()
+    {
+        if (book.AuthorId == 0)
+        {
+            errorMessage = "Ju lutemi zgjidhni një autor për librin.";
+            return;
+        }
+
+        errorMessage = null;
+
+        if (IsEditMode)
+        {
+            await BookRepo.UpdateAsync(book);
+        }
+        else
+        {
+            await BookRepo.AddAsync(book);
+        }
+
+        Nav.NavigateTo("/books");
+    }
+}

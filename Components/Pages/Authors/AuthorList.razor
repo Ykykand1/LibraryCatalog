@@ -1,0 +1,151 @@
+@page "/authors"
+@using LibraryCatalog.Models
+@using LibraryCatalog.Repositories
+@using Microsoft.AspNetCore.Components.Authorization
+@rendermode InteractiveServer
+@inject IAuthorRepository AuthorRepo
+@inject AuthenticationStateProvider AuthStateProvider
+
+<PageTitle>Autorët - LibraryCatalog</PageTitle>
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+    <div>
+        <h2 class="fw-bold mb-1"><i class="bi bi-people text-gradient me-2"></i>Lista e Autorëve</h2>
+        <p class="text-secondary small mb-0">Autorët e regjistruar dhe numri i librave të tyre.</p>
+    </div>
+
+    <AuthorizeView Roles="Admin">
+        <Authorized>
+            <a href="/authors/create" class="btn btn-gradient">
+                <i class="bi bi-person-plus-fill"></i> Shto Autor të Ri
+            </a>
+        </Authorized>
+    </AuthorizeView>
+</div>
+
+<div class="glass-card p-3 mb-4">
+    <div class="input-group">
+        <span class="input-group-text bg-transparent border-end-0 border-secondary border-opacity-25 text-secondary">
+            <i class="bi bi-search"></i>
+        </span>
+        <input type="text" class="form-control border-start-0 ps-0" placeholder="Kërko autor sipas emrit..." @bind="searchTerm" @bind:event="oninput" />
+    </div>
+</div>
+
+@if (!string.IsNullOrEmpty(errorMessage))
+{
+    <div class="alert alert-danger d-flex align-items-center gap-2 mb-4">
+        <i class="bi bi-exclamation-triangle-fill fs-5"></i>
+        <span>@errorMessage</span>
+    </div>
+}
+
+@if (filteredAuthors is null)
+{
+    <div class="text-center py-5">
+        <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Duke ngarkuar...</span>
+        </div>
+    </div>
+}
+else if (!filteredAuthors.Any())
+{
+    <div class="glass-card text-center py-5 px-4">
+        <i class="bi bi-person-x display-3 text-muted mb-3 d-block"></i>
+        <h4 class="fw-bold mb-2">Nuk u gjet asnjë autor</h4>
+        <p class="text-secondary mb-0">Nuk ka autorë me emrin "@searchTerm".</p>
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table-custom">
+            <thead>
+                <tr>
+                    <th>Emri i Autoritch</th>
+                    <th>Numri i Librave në Katalog</th>
+                    <AuthorizeView Roles="Admin">
+                        <Authorized>
+                            <th class="text-end">Veprime</th>
+                        </Authorized>
+                    </AuthorizeView>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var author in filteredAuthors)
+                {
+                    <tr>
+                        <td class="fw-semibold text-white">
+                            <i class="bi bi-person-circle me-2 text-indigo" style="color: #818cf8;"></i>@author.Name
+                        </td>
+                        <td>
+                            <span class="badge bg-primary bg-opacity-20 t --bs-secondary-color px-3 py-2 rounded-pill">
+                                <i class="bi bi-journal-text me-1  "></i>@author.Books.Count libra
+                            </span>
+                        </td>
+                        <AuthorizeView Roles="Admin">
+                            <Authorized>
+                                <td class="text-end">
+                                    <div class="d-inline-flex gap-2">
+                                        <a href="@($"/authors/edit/{author.Id}")" class="btn btn-outline-custom btn-sm py-1 px-2">
+                                            <i class="bi bi-pencil-square"></i> Ndrysho
+                                        </a>
+                                        <button class="btn btn-outline-danger btn-sm py-1 px-2" @onclick="() => DeleteAuthor(author.Id)">
+                                            <i class="bi bi-trash"></i> Fshi
+                                        </button>
+                                    </div>
+                                </td>
+                            </Authorized>
+                        </AuthorizeView>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@code {
+    private List<Author>? authors;
+    private string searchTerm = string.Empty;
+    private string? errorMessage;
+
+    private IEnumerable<Author>? filteredAuthors => authors?
+        .Where(a => string.IsNullOrWhiteSpace(searchTerm) ||
+                    a.Name.Contains(searchTerm, StringComparison.OrdinalIgnoreCase));
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadAuthors();
+    }
+
+    private async Task LoadAuthors()
+    {
+        authors = await AuthorRepo.GetAllAsync();
+    }
+
+    private async Task DeleteAuthor(int id)
+    {
+        errorMessage = null;
+
+        var authState = await AuthStateProvider.GetAuthenticationStateAsync();
+        if (!authState.User.IsInRole("Admin"))
+        {
+            errorMessage = "Kujdes: Vetëm përdoruesit me rolin Admin mund të fshijnë autorë!";
+            return;
+        }
+
+        try
+        {
+            await AuthorRepo.DeleteAsync(id);
+            await LoadAuthors();
+        }
+        catch (InvalidOperationException ex)
+        {
+            errorMessage = ex.Message;
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Gabim gjatë fshirjes: {ex.Message}";
+        }
+    }
+}

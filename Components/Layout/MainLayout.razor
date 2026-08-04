@@ -1,0 +1,17 @@
+@inherits LayoutComponentBase
+
+<div class="app-container">
+    <NavMenu />
+
+    <main class="flex-grow-1 py-4">
+        <div class="container-xl px-3 px-md-4">
+            @Body
+        </div>
+    </main>
+
+    <footer class="py-3 text-center border-top border-secondary border-opacity-10  --bs-secondary-color small mt-auto">
+        <div class="container">
+            <span>&copy; @DateTime.Now.Year LibraryCatalog &bull; Katalogu i Librave & Autorëve</span>
+        </div>
+    </footer>
+</div>

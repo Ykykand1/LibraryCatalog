@@ -1,0 +1,40 @@
+@page "/"
+@using LibraryCatalog.Repositories
+@inject IBookRepository BookRepo
+@inject IAuthorRepository AuthorRepo
+
+<PageTitle>Kryefaqja - LibraryCatalog</PageTitle>
+
+<div class="hero-banner py-4 py-md-5 fade-in">
+    <div class="text-center mx-auto" style="max-width: 760px;">
+        <span class="badge bg-primary bg-opacity-20  --bs-secondary-color px-3 py-2 rounded-pill fw-semibold mb-3">
+            <i class="bi bi-stars me-1"></i> Mirësevini në LibraryCatalog
+        </span>
+        <h1 class="display-4 fw-extrabold mb-3">
+            Zbuloni & Menaxhoni <span class="text-gradient">Katalogun e Librave</span>
+        </h1>
+        
+        <div class="d-flex justify-content-center gap-3 flex-wrap">
+            <a href="/books" class="btn btn-gradient btn-lg px-4">
+                <i class="bi bi-book-fill"></i> Shfleto Librat
+            </a>
+            <a href="/authors" class="btn btn-outline-custom btn-lg px-4">
+                <i class="bi bi-people-fill"></i> Shfleto Autorët
+            </a>
+        </div>
+    </div>
+</div>
+
+@code {
+    private int bookCount;
+    private int authorCount;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var books = await BookRepo.GetAllAsync();
+        bookCount = books.Count;
+
+        var authors = await AuthorRepo.GetAllAsync();
+        authorCount = authors.Count;
+    }
+}

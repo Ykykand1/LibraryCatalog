@@ -1,0 +1,17 @@
+using LibraryCatalog.Models;
+
+namespace LibraryCatalog.Repositories;
+
+public interface IBookRepository
+{
+    //merr te gjitha librat
+    Task<List<Book>> GetAllAsync();
+    //merr librin sipas id
+    Task<Book?> GetByIdAsync(int id);
+    //shton nje liber
+    Task AddAsync(Book book);
+    //perditeson te dhenat e librit
+    Task UpdateAsync(Book book);
+    //fshine nje liber sipas id
+    Task DeleteAsync(int id);
+}

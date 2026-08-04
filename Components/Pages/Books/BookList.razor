@@ -1,0 +1,212 @@
+@page "/books"
+@using LibraryCatalog.Models
+@using LibraryCatalog.Repositories
+@using Microsoft.AspNetCore.Components.Authorization
+@rendermode InteractiveServer
+@inject IBookRepository BookRepo
+@inject AuthenticationStateProvider AuthStateProvider
+
+<PageTitle>Katalogu i Librave - LibraryCatalog</PageTitle>
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+    <div>
+        <h2 class="fw-bold mb-1"><i class="bi bi-book text-gradient me-2"></i>Katalogu i Librave</h2>
+        <p class="text-secondary small mb-0">Shfletoni të gjithë librat e disponueshëm në katalog.</p>
+    </div>
+
+    <AuthorizeView Roles="Admin">
+        <Authorized>
+            <a href="/books/create" class="btn btn-gradient">
+                <i class="bi bi-plus-lg"></i> Shto Libër të Ri
+            </a>
+        </Authorized>
+    </AuthorizeView>
+</div>
+
+<div class="glass-card p-3 mb-4">
+    <div class="row g-3 align-items-center">
+        <div class="col-md-7">
+            <div class="input-group">
+                <span class="input-group-text bg-transparent border-end-0 border-secondary border-opacity-25 text-secondary">
+                    <i class="bi bi-search"></i>
+                </span>
+                <input type="text" class="form-control border-start-0 ps-0" placeholder="Kërko me titull, autor apo zhanër..." @bind="searchTerm" @bind:event="oninput" />
+            </div>
+        </div>
+        <div class="col-md-5 d-flex justify-content-md-end align-items-center gap-2">
+            <span class="text-secondary small me-2">Pamja:</span>
+            <div class="btn-group" role="group">
+                <button type="button" class="btn btn-sm @(isGridView ? "btn-primary" : "btn-outline-custom")" @onclick="() => isGridView = true">
+                    <i class="bi bi-grid-fill"></i> Kartela
+                </button>
+                <button type="button" class="btn btn-sm @(!isGridView ? "btn-primary" : "btn-outline-custom")" @onclick="() => isGridView = false">
+                    <i class="bi bi-table"></i> Tabela
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (errorMessage is not null)
+{
+    <div class="alert alert-danger d-flex align-items-center gap-2 mb-4">
+        <i class="bi bi-exclamation-triangle-fill fs-5"></i>
+        <span>@errorMessage</span>
+    </div>
+}
+
+@if (filteredBooks is null)
+{
+    <div class="text-center py-5">
+        <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Duke ngarkuar...</span>
+        </div>
+        <p class="text-secondary mt-2">Duke ngarkuar katalogun...</p>
+    </div>
+}
+else if (!filteredBooks.Any())
+{
+    <div class="glass-card text-center py-5 px-4">
+        <i class="bi bi-search display-3 text-muted mb-3 d-block"></i>
+        <h4 class="fw-bold mb-2">Nuk u gjet asnjë libër</h4>
+        <p class="text-secondary mb-3">Nuk ka libra që përputhen me kërkimin tuaj "@searchTerm".</p>
+        @if (!string.IsNullOrEmpty(searchTerm))
+        {
+            <button class="btn btn-outline-custom btn-sm" @onclick="() => searchTerm = string.Empty">Pastro Kërkimin</button>
+        }
+    </div>
+}
+else if (isGridView)
+{
+    <div class="row g-4">
+        @foreach (var book in filteredBooks)
+        {
+            <div class="col-md-6 col-lg-4">
+                <div class="book-card">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <span class="genre-pill">@(string.IsNullOrWhiteSpace(book.Genre) ? "General" : book.Genre)</span>
+                        <span class="badge bg-secondary bg-opacity-20  --bs-secondary-color fw-semibold">
+                            <i class="bi bi-calendar3 me-1"></i>@book.PublishedYear
+                        </span>
+                    </div>
+
+                    <h4 class="fw-bold text-white mb-1">@book.Title</h4>
+                    <p class="text-secondary small mb-3">
+                        <i class="bi bi-person me-1"></i>@(book.Author?.Name ?? "Autor i panjohur")
+                    </p>
+
+                    <div class="mt-auto pt-3 border-top border-secondary border-opacity-10 d-flex justify-content-between align-items-center">
+                        <span class="  --bs-secondary-color extra-small " style="font-size: 0.78rem;">
+                            ISBN: @(string.IsNullOrWhiteSpace(book.Isbn) ? "N/A" : book.Isbn)
+                        </span>
+
+                        <AuthorizeView Roles="Admin">
+                            <Authorized>
+                                <div class="d-flex gap-2">
+                                    <a href="@($"/books/edit/{book.Id}")" class="btn btn-outline-custom btn-sm px-2 py-1" title="Ndrysho">
+                                        <i class="bi bi-pencil-square"></i>
+                                    </a>
+                                    <button class="btn btn-outline-danger btn-sm px-2 py-1" title="Fshi" @onclick="() => DeleteBook(book.Id)">
+                                        <i class="bi bi-trash-fill"></i>
+                                    </button>
+                                </div>
+                            </Authorized>
+                        </AuthorizeView>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table-custom">
+            <thead>
+                <tr>
+                    <th>Titulli</th>
+                    <th>Autori</th>
+                    <th>Viti i Botimit</th>
+                    <th>Zhanri</th>
+                    <th>ISBN</th>
+                    <AuthorizeView Roles="Admin">
+                        <Authorized>
+                            <th class="text-end">Veprime</th>
+                        </Authorized>
+                    </AuthorizeView>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var book in filteredBooks)
+                {
+                    <tr>
+                        <td class="fw-semibold text-white">@book.Title</td>
+                        <td>@(book.Author?.Name ?? "N/A")</td>
+                        <td>@book.PublishedYear</td>
+                        <td><span class="genre-pill">@(string.IsNullOrWhiteSpace(book.Genre) ? "General" : book.Genre)</span></td>
+                        <td class="text-secondary font-monospace small">@book.Isbn</td>
+                        <AuthorizeView Roles="Admin">
+                            <Authorized>
+                                <td class="text-end">
+                                    <div class="d-inline-flex gap-2">
+                                        <a href="@($"/books/edit/{book.Id}")" class="btn btn-outline-custom btn-sm py-1 px-2">
+                                            <i class="bi bi-pencil-square"></i> Ndrysho
+                                        </a>
+                                        <button class="btn btn-outline-danger btn-sm py-1 px-2" @onclick="() => DeleteBook(book.Id)">
+                                            <i class="bi bi-trash"></i> Fshi
+                                        </button>
+                                    </div>
+                                </td>
+                            </Authorized>
+                        </AuthorizeView>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@code {
+    private List<Book>? books;
+    private string searchTerm = string.Empty;
+    private bool isGridView = true;
+    private string? errorMessage;
+
+    private IEnumerable<Book>? filteredBooks => books?
+        .Where(b => string.IsNullOrWhiteSpace(searchTerm) ||
+                    b.Title.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ||
+                    (b.Author?.Name?.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ?? false) ||
+                    (b.Genre?.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ?? false));
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadBooks();
+    }
+
+    private async Task LoadBooks()
+    {
+        books = await BookRepo.GetAllAsync();
+    }
+
+    private async Task DeleteBook(int id)
+    {
+        errorMessage = null;
+
+        var authState = await AuthStateProvider.GetAuthenticationStateAsync();
+        if (!authState.User.IsInRole("Admin"))
+        {
+            errorMessage = "Kujdes: Vetëm përdoruesit me rolin Admin mund të fshijnë libra!";
+            return;
+        }
+
+        try
+        {
+            await BookRepo.DeleteAsync(id);
+            await LoadBooks();
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Gabim gjatë fshirjes së librit: {ex.Message}";
+        }
+    }
+}
