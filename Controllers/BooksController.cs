@@ -23,7 +23,7 @@ public class BooksController : ControllerBase
         return Ok(books);
     }
 
-    // GET: api/books/5
+    // GET: api/books/id
     [HttpGet("{id}")]
     public async Task<ActionResult<Book>> GetById(int id)
     {

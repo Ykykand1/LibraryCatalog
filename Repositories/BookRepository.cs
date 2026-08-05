@@ -47,6 +47,7 @@ public class BookRepository : IBookRepository
         {
             
            book.IsDeleted = true;
+           book.UpdatedAt = DateTime.UtcNow;
             await _context.SaveChangesAsync();
             _logger.LogInformation($"Book deleted: {book.Title} (Id: {book.Id})");
         }

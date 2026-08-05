@@ -24,7 +24,7 @@
                 </div>
             </div>
 
-            @if (authors is null)
+            @if (_authors is null)
             {
                 <div class="text-center py-5">
                     <div class="spinner-border text-primary" role="status">
@@ -34,14 +34,14 @@
             }
             else
             {
-                <EditForm Model="book" OnValidSubmit="HandleSubmit">
+                <EditForm Model="_book" OnValidSubmit="HandleSubmit">
                     <DataAnnotationsValidator />
                     
-                    @if (!string.IsNullOrEmpty(errorMessage))
+                    @if (!string.IsNullOrEmpty(_errorMessage))
                     {
                         <div class="alert alert-danger d-flex align-items-center gap-2 mb-4">
                             <i class="bi bi-exclamation-triangle-fill fs-5"></i>
-                            <span>@errorMessage</span>
+                            <span>@_errorMessage</span>
                         </div>
                     }
 
@@ -51,9 +51,9 @@
                             <span class="input-group-text bg-transparent border-end-0 border-secondary border-opacity-25 text-secondary">
                                 <i class="bi bi-book"></i>
                             </span>
-                            <InputText class="form-control border-start-0 ps-0" placeholder="p.sh. The Hobbit" @bind-Value="book.Title" />
+                            <InputText class="form-control border-start-0 ps-0" placeholder="p.sh. The Hobbit" @bind-Value="_book.Title" />
                         </div>
-                        <ValidationMessage For="@(() => book.Title)" class="text-danger small mt-1" />
+                        <ValidationMessage For="@(() => _book.Title)" class="text-danger small mt-1" />
                     </div>
 
                     <div class="row g-3 mb-3">
@@ -63,9 +63,9 @@
                                 <span class="input-group-text bg-transparent border-end-0 border-secondary border-opacity-25 text-secondary">
                                     <i class="bi bi-person"></i>
                                 </span>
-                                <InputSelect class="form-select border-start-0 ps-0" @bind-Value="book.AuthorId">
+                                <InputSelect class="form-select border-start-0 ps-0" @bind-Value="_book.AuthorId">
                                     <option value="0">-- Zgjidh Autorin --</option>
-                                    @foreach (var author in authors)
+                                    @foreach (var author in _authors)
                                     {
                                         <option value="@author.Id">@author.Name</option>
                                     }
@@ -78,7 +78,7 @@
                                 <span class="input-group-text bg-transparent border-end-0 border-secondary border-opacity-25 text-secondary">
                                     <i class="bi bi-tag"></i>
                                 </span>
-                                <InputText class="form-control border-start-0 ps-0" placeholder="p.sh. Fantasy, Dystopian" @bind-Value="book.Genre" />
+                                <InputText class="form-control border-start-0 ps-0" placeholder="p.sh. Fantasy, Dystopian" @bind-Value="_book.Genre" />
                             </div>
                         </div>
                     </div>
@@ -90,7 +90,7 @@
                                 <span class="input-group-text bg-transparent border-end-0 border-secondary border-opacity-25 text-secondary">
                                     <i class="bi bi-calendar3"></i>
                                 </span>
-                                <InputNumber class="form-control border-start-0 ps-0" @bind-Value="book.PublishedYear" />
+                                <InputNumber class="form-control border-start-0 ps-0" @bind-Value="_book.PublishedYear" />
                             </div>
                         </div>
                         <div class="col-md-6">
@@ -99,7 +99,7 @@
                                 <span class="input-group-text bg-transparent border-end-0 border-secondary border-opacity-25 text-secondary">
                                     <i class="bi bi-barcode"></i>
                                 </span>
-                                <InputText class="form-control border-start-0 ps-0" placeholder="p.sh. 978-0547928227" @bind-Value="book.Isbn" />
+                                <InputText class="form-control border-start-0 ps-0" placeholder="p.sh. 978-0547928227" @bind-Value="_book.Isbn" />
                             </div>
                         </div>
                     </div>
@@ -124,13 +124,13 @@
 
     private bool IsEditMode => Id.HasValue;
 
-    private Book book = new();
-    private List<Author>? authors;
-    private string? errorMessage;
+    private Book _book = new();
+    private List<Author>? _authors;
+    private string? _errorMessage;
 
     protected override async Task OnInitializedAsync()
     {
-        authors = await AuthorRepo.GetAllAsync();
+        _authors = await AuthorRepo.GetAllAsync();
 
         if (IsEditMode)
         {
@@ -140,27 +140,27 @@
                 Nav.NavigateTo("/books");
                 return;
             }
-            book = existing;
+            _book = existing;
         }
     }
 
     private async Task HandleSubmit()
     {
-        if (book.AuthorId == 0)
+        if (_book.AuthorId == 0)
         {
-            errorMessage = "Ju lutemi zgjidhni një autor për librin.";
+            _errorMessage = "Ju lutemi zgjidhni një autor për librin.";
             return;
         }
 
-        errorMessage = null;
+        _errorMessage = null;
 
         if (IsEditMode)
         {
-            await BookRepo.UpdateAsync(book);
+            await BookRepo.UpdateAsync(_book);
         }
         else
         {
-            await BookRepo.AddAsync(book);
+            await BookRepo.AddAsync(_book);
         }
 
         Nav.NavigateTo("/books");

@@ -41,12 +41,14 @@ public class AuthorRepository : IAuthorRepository
         
         if (author is not null)
         {
-            if (author.Books.Any(b => b.IsDeleted))
+            var activeBooks = author.Books.Count(b => !b.IsDeleted);
+            if (activeBooks > 0)
             {
                 throw new InvalidOperationException(
-                    $"Cannot delete author '{author.Name}' - {author.Books.Count(b => !b.IsDeleted)} book(s) refered to this author.");
+                    $"Cannot delete author '{author.Name}' - {activeBooks} book(s) refer to this author.");
             }
-            _context.Authors.Remove(author);
+            author.IsDeleted = true;
+            author.UpdatedAt =  DateTime.UtcNow;
             await _context.SaveChangesAsync();
         }
     }
