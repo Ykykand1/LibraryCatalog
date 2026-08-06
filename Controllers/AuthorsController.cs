@@ -31,6 +31,20 @@ public class AuthorsController : ControllerBase
 
         return Ok(author);
     }
+    
+    //metoda dhe endpointi
+    [HttpGet("search")]
+    //FromQuery strg name -> merr name nga query string Url
+    //ActionResult kthen nje ose disa kod HTTPz
+    public async Task<ActionResult<List<Author>>> Search([FromQuery] string name)
+    {
+        var authors = await _authorRepository.GetAllAsync();
+        var matches = authors
+                //OrdinalIgnoreCase - injoron dallimin e shkrimeve
+            .Where(a => a.Name.Contains(name , StringComparison.OrdinalIgnoreCase))
+            .ToList();
+        return Ok(matches);
+    }
 
     [HttpPost]
     public async Task<ActionResult> Create([FromBody] Author author)

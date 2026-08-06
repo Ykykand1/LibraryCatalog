@@ -34,11 +34,20 @@ public class LibraryCatalogContext : IdentityDbContext<ApplicationUser>
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
-       
+       //fshirja e data nga pamja , jo nga databaza
         builder.Entity<Book>().HasQueryFilter(b => !b.IsDeleted);
         builder.Entity<Author>().HasQueryFilter(a => !a.IsDeleted);
+        builder.Entity<FavouriteBook>().HasQueryFilter(f => !f.Book!.IsDeleted);
+        //kontrollojme nqs libri eshte bere tashme favourite 
+        builder.Entity<FavouriteBook>()
+            .HasIndex(f => new {f.UserId , f.BookId})
+            .IsUnique();
     }
     
+    //implementojme Author
     public DbSet<Author> Authors { get; set; }
+    //implementojme Book
     public DbSet<Book> Books { get; set; }
+    //implementojme FavouriteBook
+    public DbSet<FavouriteBook> FavouriteBooks { get; set; }
 }

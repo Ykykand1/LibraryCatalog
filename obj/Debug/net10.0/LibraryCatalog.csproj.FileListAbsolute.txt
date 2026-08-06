@@ -151,8 +151,6 @@ C:\Users\User\OneDrive\Desktop\Projekte\Web Project\LibraryCatalog\LibraryCatalo
 C:\Users\User\OneDrive\Desktop\Projekte\Web Project\LibraryCatalog\LibraryCatalog\obj\Debug\net10.0\compressed\guqw5q4r3i-{0}-h1s4sie4z3-h1s4sie4z3.gz
 C:\Users\User\OneDrive\Desktop\Projekte\Web Project\LibraryCatalog\LibraryCatalog\obj\Debug\net10.0\compressed\rl4revxrtx-{0}-4d85u1mtcx-4d85u1mtcx.gz
 C:\Users\User\OneDrive\Desktop\Projekte\Web Project\LibraryCatalog\LibraryCatalog\obj\Debug\net10.0\compressed\p0i3xjqgql-{0}-0j3bgjxly4-0j3bgjxly4.gz
-C:\Users\User\OneDrive\Desktop\Projekte\Web Project\LibraryCatalog\LibraryCatalog\obj\Debug\net10.0\compressed\a3ruggqw6d-{0}-ne14ti1q68-ne14ti1q68.gz
-C:\Users\User\OneDrive\Desktop\Projekte\Web Project\LibraryCatalog\LibraryCatalog\obj\Debug\net10.0\compressed\ujp6el253i-{0}-ig5xotzpx5-ig5xotzpx5.gz
 C:\Users\User\OneDrive\Desktop\Projekte\Web Project\LibraryCatalog\LibraryCatalog\obj\Debug\net10.0\staticwebassets.build.json
 C:\Users\User\OneDrive\Desktop\Projekte\Web Project\LibraryCatalog\LibraryCatalog\obj\Debug\net10.0\staticwebassets.build.json.cache
 C:\Users\User\OneDrive\Desktop\Projekte\Web Project\LibraryCatalog\LibraryCatalog\obj\Debug\net10.0\staticwebassets.development.json
@@ -166,7 +164,6 @@ C:\Users\User\OneDrive\Desktop\Projekte\Web Project\LibraryCatalog\LibraryCatalo
 C:\Users\User\OneDrive\Desktop\Projekte\Web Project\LibraryCatalog\LibraryCatalog\obj\Debug\net10.0\ref\LibraryCatalog.dll
 C:\Users\User\OneDrive\Desktop\Projekte\Web Project\LibraryCatalog\LibraryCatalog\bin\Debug\net10.0\Microsoft.AspNetCore.Identity.EntityFrameworkCore.dll
 C:\Users\User\OneDrive\Desktop\Projekte\Web Project\LibraryCatalog\LibraryCatalog\bin\Debug\net10.0\Microsoft.AspNetCore.Identity.UI.dll
-C:\Users\User\OneDrive\Desktop\Projekte\Web Project\LibraryCatalog\LibraryCatalog\bin\Debug\net10.0\Microsoft.Extensions.FileProviders.Embedded.dll
 C:\Users\User\OneDrive\Desktop\Projekte\Web Project\LibraryCatalog\LibraryCatalog\obj\Debug\net10.0\LibraryCatalog.MvcApplicationPartsAssemblyInfo.cs
 C:\Users\User\OneDrive\Desktop\Projekte\Web Project\LibraryCatalog\LibraryCatalog\obj\Debug\net10.0\compressed\ofa40bqe71-{0}-b9sayid5wm-b9sayid5wm.gz
 C:\Users\User\OneDrive\Desktop\Projekte\Web Project\LibraryCatalog\LibraryCatalog\obj\Debug\net10.0\compressed\j9swiz3yzq-{0}-90yqlj465b-90yqlj465b.gz
@@ -274,3 +271,5 @@ C:\Users\User\OneDrive\Desktop\Projekte\Web Project\LibraryCatalog\LibraryCatalo
 C:\Users\User\OneDrive\Desktop\Projekte\Web Project\LibraryCatalog\LibraryCatalog\bin\Debug\net10.0\runtimes\win-x64\native\Microsoft.Data.SqlClient.SNI.dll
 C:\Users\User\OneDrive\Desktop\Projekte\Web Project\LibraryCatalog\LibraryCatalog\bin\Debug\net10.0\runtimes\win-x86\native\Microsoft.Data.SqlClient.SNI.dll
 C:\Users\User\OneDrive\Desktop\Projekte\Web Project\LibraryCatalog\LibraryCatalog\obj\Debug\net10.0\LibraryCatalog.sourcelink.json
+C:\Users\User\OneDrive\Desktop\Projekte\Web Project\LibraryCatalog\LibraryCatalog\obj\Debug\net10.0\compressed\a3ruggqw6d-{0}-f7fxoh55ae-f7fxoh55ae.gz
+C:\Users\User\OneDrive\Desktop\Projekte\Web Project\LibraryCatalog\LibraryCatalog\obj\Debug\net10.0\compressed\ujp6el253i-{0}-68qhiysw0j-68qhiysw0j.gz
