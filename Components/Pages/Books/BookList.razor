@@ -1,8 +1,10 @@
 @page "/books"
+@using System.Security.Claims
 @using LibraryCatalog.Models
 @using LibraryCatalog.Repositories
 @rendermode InteractiveServer
 @inject IBookRepository BookRepo
+@inject IFavouriteBookRepository FavouriteRepo
 @inject AuthenticationStateProvider AuthStateProvider
 
 <PageTitle>Katalogu i Librave - LibraryCatalog</PageTitle>
@@ -84,9 +86,21 @@ else if (isGridView)
                 <div class="book-card">
                     <div class="d-flex justify-content-between align-items-start mb-2">
                         <span class="genre-pill">@(string.IsNullOrWhiteSpace(book.Genre) ? "General" : book.Genre)</span>
-                        <span class="badge bg-secondary bg-opacity-20  --bs-secondary-color fw-semibold">
-                            <i class="bi bi-calendar3 me-1"></i>@book.PublishedYear
-                        </span>
+                        <div class="d-flex align-items-center gap-2">
+                            <AuthorizeView>
+                                <Authorized>
+                                    <button type="button"
+                                            class="btn btn-sm px-2 py-1 @(IsFavourite(book.Id) ? "btn-warning" : "btn-outline-custom")"
+                                            title="@(IsFavourite(book.Id) ? "Hiq nga favoritet" : "Shto te favoritet")"
+                                            @onclick="() => ToggleFavourite(book.Id)">
+                                        <i class="bi @(IsFavourite(book.Id) ? "bi-heart-fill" : "bi-heart")"></i>
+                                    </button>
+                                </Authorized>
+                            </AuthorizeView>
+                            <span class="badge bg-secondary bg-opacity-20  --bs-secondary-color fw-semibold">
+                                <i class="bi bi-calendar3 me-1"></i>@book.PublishedYear
+                            </span>
+                        </div>
                     </div>
 
                     <h4 class="fw-bold text-white mb-1">@book.Title</h4>
@@ -128,6 +142,11 @@ else
                     <th>Viti i Botimit</th>
                     <th>Zhanri</th>
                     <th>ISBN</th>
+                    <AuthorizeView>
+                        <Authorized>
+                            <th class="text-center">Favorit</th>
+                        </Authorized>
+                    </AuthorizeView>
                     <AuthorizeView Roles="Admin">
                         <Authorized>
                             <th class="text-end">Veprime</th>
@@ -144,6 +163,18 @@ else
                         <td>@book.PublishedYear</td>
                         <td><span class="genre-pill">@(string.IsNullOrWhiteSpace(book.Genre) ? "General" : book.Genre)</span></td>
                         <td class="text-secondary font-monospace small">@book.Isbn</td>
+                        <AuthorizeView>
+                            <Authorized>
+                                <td class="text-center">
+                                    <button type="button"
+                                            class="btn btn-sm px-2 py-1 @(IsFavourite(book.Id) ? "btn-warning" : "btn-outline-custom")"
+                                            title="@(IsFavourite(book.Id) ? "Hiq nga favoritet" : "Shto te favoritet")"
+                                            @onclick="() => ToggleFavourite(book.Id)">
+                                        <i class="bi @(IsFavourite(book.Id) ? "bi-heart-fill" : "bi-heart")"></i>
+                                    </button>
+                                </td>
+                            </Authorized>
+                        </AuthorizeView>
                         <AuthorizeView Roles="Admin">
                             <Authorized>
                                 <td class="text-end">
@@ -170,6 +201,8 @@ else
     private string searchTerm = string.Empty;
     private bool isGridView = true;
     private string? errorMessage;
+    private string? userId;
+    private Dictionary<int, bool> favouriteStates = new();
 
     private IEnumerable<Book>? filteredBooks => books?
         .Where(b => string.IsNullOrWhiteSpace(searchTerm) ||
@@ -185,6 +218,51 @@ else
     private async Task LoadBooks()
     {
         books = await BookRepo.GetAllAsync();
+        await LoadFavouriteStates();
+    }
+
+    private async Task LoadFavouriteStates()
+    {
+        var authState = await AuthStateProvider.GetAuthenticationStateAsync();
+        userId = authState.User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        favouriteStates.Clear();
+
+        if (string.IsNullOrEmpty(userId) || books is null)
+            return;
+
+        foreach (var book in books)
+        {
+            favouriteStates[book.Id] = await FavouriteRepo.IsFavouriteBookAsync(userId, book.Id);
+        }
+    }
+
+    private bool IsFavourite(int bookId) => favouriteStates.GetValueOrDefault(bookId);
+
+    private async Task ToggleFavourite(int bookId)
+    {
+        if (string.IsNullOrEmpty(userId))
+            return;
+
+        errorMessage = null;
+
+        try
+        {
+            if (IsFavourite(bookId))
+            {
+                await FavouriteRepo.RemoveFavouriteAsync(userId, bookId);
+                favouriteStates[bookId] = false;
+            }
+            else
+            {
+                await FavouriteRepo.AddFavouriteAsync(userId, bookId);
+                favouriteStates[bookId] = true;
+            }
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Gabim gjatë përditësimit të favoritit: {ex.Message}";
+        }
     }
 
     private async Task DeleteBook(int id)

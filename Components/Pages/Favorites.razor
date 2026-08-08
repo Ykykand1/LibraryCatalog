@@ -1,0 +1,138 @@
+@page "/favorites"
+@using System.Security.Claims
+@using LibraryCatalog.Models
+@using LibraryCatalog.Repositories
+@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize]
+@rendermode InteractiveServer
+@inject IFavouriteBookRepository FavouriteRepo
+@inject AuthenticationStateProvider AuthStateProvider
+
+<PageTitle>Favoritet e Mia - LibraryCatalog</PageTitle>
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+    <div>
+        <h2 class="fw-bold mb-1"><i class="bi bi-heart-fill text-gradient me-2"></i>Favoritet e Mia</h2>
+        <p class="text-secondary small mb-0">Librat që keni shënuar si të preferuar.</p>
+    </div>
+
+    <a href="/books" class="btn btn-outline-custom">
+        <i class="bi bi-book"></i> Shfleto Katalogun
+    </a>
+</div>
+
+@if (errorMessage is not null)
+{
+    <div class="alert alert-danger d-flex align-items-center gap-2 mb-4">
+        <i class="bi bi-exclamation-triangle-fill fs-5"></i>
+        <span>@errorMessage</span>
+    </div>
+}
+
+@if (favoriteBooks is null)
+{
+    <div class="text-center py-5">
+        <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Duke ngarkuar...</span>
+        </div>
+        <p class="text-secondary mt-2">Duke ngarkuar favoritet...</p>
+    </div>
+}
+else if (!favoriteBooks.Any())
+{
+    <div class="glass-card text-center py-5 px-4">
+        <i class="bi bi-heart display-3 text-muted mb-3 d-block"></i>
+        <h4 class="fw-bold mb-2">Nuk keni favorit ende</h4>
+        <p class="text-secondary mb-3">Shkoni te katalogu i librave dhe shtoni libra te preferuar duke klikuar ikonën e zemrës.</p>
+        <a href="/books" class="btn btn-gradient btn-sm">
+            <i class="bi bi-book me-1"></i> Shiko Librat
+        </a>
+    </div>
+}
+else
+{
+    <div class="row g-4">
+        @foreach (var book in favoriteBooks)
+        {
+            <div class="col-md-6 col-lg-4">
+                <div class="book-card">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <span class="genre-pill">@(string.IsNullOrWhiteSpace(book.Genre) ? "General" : book.Genre)</span>
+                        <div class="d-flex align-items-center gap-2">
+                            <button type="button"
+                                    class="btn btn-sm btn-warning px-2 py-1"
+                                    title="Hiq nga favoritet"
+                                    @onclick="() => RemoveFavourite(book.Id)">
+                                <i class="bi bi-heart-fill"></i>
+                            </button>
+                            <span class="badge bg-secondary bg-opacity-20  --bs-secondary-color fw-semibold">
+                                <i class="bi bi-calendar3 me-1"></i>@book.PublishedYear
+                            </span>
+                        </div>
+                    </div>
+
+                    <h4 class="fw-bold text-white mb-1">@book.Title</h4>
+                    <p class="text-secondary small mb-3">
+                        <i class="bi bi-person me-1"></i>@(book.Author?.Name ?? "Autor i panjohur")
+                    </p>
+
+                    <div class="mt-auto pt-3 border-top border-secondary border-opacity-10">
+                        <span class="  --bs-secondary-color extra-small " style="font-size: 0.78rem;">
+                            ISBN: @(string.IsNullOrWhiteSpace(book.Isbn) ? "N/A" : book.Isbn)
+                        </span>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+@code {
+    private List<Book>? favoriteBooks;
+    private string? errorMessage;
+    private string? userId;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadFavorites();
+    }
+
+    private async Task LoadFavorites()
+    {
+        errorMessage = null;
+
+        var authState = await AuthStateProvider.GetAuthenticationStateAsync();
+        userId = authState.User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (string.IsNullOrEmpty(userId))
+            return;
+
+        try
+        {
+            favoriteBooks = await FavouriteRepo.GetFavoritesByUserIdAsync(userId);
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Gabim gjatë ngarkimit të favoritëve: {ex.Message}";
+            favoriteBooks = [];
+        }
+    }
+
+    private async Task RemoveFavourite(int bookId)
+    {
+        if (string.IsNullOrEmpty(userId))
+            return;
+
+        errorMessage = null;
+
+        try
+        {
+            await FavouriteRepo.RemoveFavouriteAsync(userId, bookId);
+            favoriteBooks = favoriteBooks?.Where(b => b.Id != bookId).ToList();
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Gabim gjatë heqjes së favoritit: {ex.Message}";
+        }
+    }
+}
