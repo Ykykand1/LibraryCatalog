@@ -36,7 +36,9 @@
     builder.Services.AddScoped<IBookRepository , BookRepository>();
     //shtojme AuthorRepository dhe IAuthorRepository
     builder.Services.AddScoped<IAuthorRepository, AuthorRepository>();
-
+    //shtojme FavouriteBookRepository , IFavouriteBookRepository
+    builder.Services.AddScoped<IFavouriteBookRepository, FavouriteBookRepository>();
+    
     builder.Services.AddCascadingAuthenticationState();
 
     var app = builder.Build();
