@@ -1,0 +1,87 @@
+<AuthorizeView>
+    <Authorized Context="authContext">
+        <div class="@ContainerClass">
+            <div class="user-profile-chip">
+                <div class="user-avatar" title="@authContext.User.Identity?.Name">
+                    @GetUserInitial(authContext.User.Identity?.Name)
+                </div>
+                <div class="user-details">
+                    <span class="user-email-text" title="@authContext.User.Identity?.Name">
+                        @authContext.User.Identity?.Name
+                    </span>
+                    @if (authContext.User.IsInRole("Admin"))
+                    {
+                        <span class="role-badge role-badge-admin">
+                            <i class="bi bi-shield-fill-check"></i>
+                            <span class="role-badge-text">Admin</span>
+                        </span>
+                    }
+                    else if (authContext.User.IsInRole("Guest"))
+                    {
+                        <span class="role-badge role-badge-guest">
+                            <i class="bi bi-person-check-fill"></i>
+                            <span class="role-badge-text">Guest</span>
+                        </span>
+                    }
+                    else
+                    {
+                        <span class="role-badge role-badge-user">
+                            <i class="bi bi-person-fill"></i>
+                            <span class="role-badge-text">Përdorues</span>
+                        </span>
+                    }
+                </div>
+            </div>
+
+            <form action="account/logout" method="post" class="m-0" @onclick="HandleAction">
+                <AntiforgeryToken />
+                <button type="submit" class="@LogoutButtonClass" title="Dalje nga llogaria">
+                    <i class="bi bi-box-arrow-right"></i>
+                    <span>Dalje</span>
+                </button>
+            </form>
+        </div>
+    </Authorized>
+    <NotAuthorized>
+        <div class="@ContainerClass">
+            <span class="role-badge role-badge-visitor navbar-visitor-badge">
+                <i class="bi bi-eye-fill"></i>
+                <span class="role-badge-text">Vizitor</span>
+            </span>
+            <a href="account/login" class="btn btn-outline-custom btn-sm" @onclick="HandleAction">
+                <i class="bi bi-box-arrow-in-right"></i>
+                <span>Hyrje</span>
+            </a>
+            <a href="account/register" class="btn btn-gradient btn-sm" @onclick="HandleAction">
+                <i class="bi bi-person-plus-fill"></i>
+                <span>Regjistrim</span>
+            </a>
+        </div>
+    </NotAuthorized>
+</AuthorizeView>
+
+@code {
+    [Parameter] public bool MobileLayout { get; set; }
+    [Parameter] public EventCallback OnAction { get; set; }
+
+    private string ContainerClass => MobileLayout
+        ? "navbar-auth-group navbar-auth-group-mobile"
+        : "navbar-auth-group";
+
+    private string LogoutButtonClass => MobileLayout
+        ? "btn btn-outline-danger-custom btn-sm w-100 justify-content-center"
+        : "btn btn-outline-danger-custom btn-sm";
+
+    private char GetUserInitial(string? name)
+    {
+        if (string.IsNullOrWhiteSpace(name)) return 'U';
+        return char.ToUpperInvariant(name.TrimStart()[0]);
+    }
+
+    private async Task HandleAction()
+    {
+        if (OnAction.HasDelegate)
+            await OnAction.InvokeAsync();
+    }
+}
+

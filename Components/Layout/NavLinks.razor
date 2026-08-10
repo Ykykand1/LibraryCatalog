@@ -1,0 +1,49 @@
+@using Microsoft.AspNetCore.Components.Routing
+
+<NavLink class="@LinkClass" href="" Match="NavLinkMatch.All" @onclick="HandleNavigate">
+    <i class="bi bi-house-door-fill nav-icon"></i>
+    <span class="nav-label">Home</span>
+    <span class="nav-active-dot"></span>
+</NavLink>
+<NavLink class="@LinkClass" href="books" @onclick="HandleNavigate">
+    <i class="bi bi-book-fill nav-icon"></i>
+    <span class="nav-label">Books</span>
+    <span class="nav-active-dot"></span>
+</NavLink>
+<NavLink class="@LinkClass" href="authors" @onclick="HandleNavigate">
+    <i class="bi bi-people-fill nav-icon"></i>
+    <span class="nav-label">Authors</span>
+    <span class="nav-active-dot"></span>
+</NavLink>
+<AuthorizeView>
+    <Authorized>
+        <NavLink class="@LinkClass" href="favorites" @onclick="HandleNavigate">
+            <i class="bi bi-heart-fill nav-icon"></i>
+            <span class="nav-label">Favorites</span>
+            <span class="nav-active-dot"></span>
+        </NavLink>
+    </Authorized>
+</AuthorizeView>
+<AuthorizeView Roles="Admin">
+    <Authorized>
+        <NavLink class="@LinkClass" href="admin/users" @onclick="HandleNavigate">
+            <i class="bi bi-shield-lock-fill nav-icon"></i>
+            <span class="nav-label">Users</span>
+            <span class="nav-active-dot"></span>
+        </NavLink>
+    </Authorized>
+</AuthorizeView>
+
+@code {
+    [Parameter] public bool MobileLayout { get; set; }
+    [Parameter] public EventCallback OnNavigate { get; set; }
+
+    private string LinkClass => MobileLayout ? "nav-link-custom nav-link-mobile" : "nav-link-custom";
+
+    private async Task HandleNavigate()
+    {
+        if (OnNavigate.HasDelegate)
+            await OnNavigate.InvokeAsync();
+    }
+}
+

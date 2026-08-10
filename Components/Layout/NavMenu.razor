@@ -1,80 +1,76 @@
-<header class="top-navbar py-2 px-3 px-md-4">
-    <div class="container-fluid d-flex align-items-center justify-content-between flex-wrap gap-2">
-        <a class="brand-logo" href="">
-            <div class="brand-icon">
-                <i class="bi bi-journal-bookmark-fill"></i>
+@rendermode InteractiveServer
+@inject NavigationManager Navigation
+
+<div class="top-navbar-wrapper">
+    <header class="top-navbar">
+        <div class="navbar-inner container-fluid">
+            <a class="brand-logo" href="" @onclick="CloseMenu">
+                <div class="brand-icon">
+                    <i class="bi bi-journal-bookmark-fill"></i>
+                </div>
+                <div class="brand-title-wrap">
+                    <span class="brand-text">Library<span class="text-gradient">Catalog</span></span>
+                </div>
+            </a>
+
+           
+            <nav class="navbar-nav-desktop" aria-label="Navigimi kryesor">
+                <NavLinks />
+            </nav>
+
+            <div class="navbar-auth navbar-auth-desktop">
+                <AuthActions />
             </div>
-            <span>Library<span class="text-gradient">Catalog</span></span>
-        </a>
 
-        <nav class="d-flex align-items-center gap-1">
-            <NavLink class="nav-link-custom" href="" Match="NavLinkMatch.All">
-                <i class="bi bi-house-door-fill"></i> Home
-            </NavLink>
-            <NavLink class="nav-link-custom" href="books">
-                <i class="bi bi-book-fill"></i> Books
-            </NavLink>
-            <NavLink class="nav-link-custom" href="authors">
-                <i class="bi bi-people-fill"></i> Authors
-            </NavLink>
-            <AuthorizeView>
-                <Authorized>
-                    <NavLink class="nav-link-custom" href="favorites">
-                        <i class="bi bi-heart-fill"></i> Favorites
-                    </NavLink>
-                </Authorized>
-            </AuthorizeView>
-        </nav>
-
-        <div class="d-flex align-items-center gap-3">
-            <AuthorizeView>
-                <Authorized>
-                    <div class="d-flex align-items-center gap-2">
-                        @if (context.User.IsInRole("Admin"))
-                        {
-                            <span class="role-badge role-badge-admin">
-                                <i class="bi bi-shield-fill-check"></i> ADMIN
-                            </span>
-                        }
-                        else if (context.User.IsInRole("Guest"))
-                        {
-                            <span class="role-badge role-badge-guest">
-                                <i class="bi bi-person-check-fill"></i> GUEST
-                            </span>
-                        }
-                        else
-                        {
-                            <span class="role-badge role-badge-visitor">
-                                <i class="bi bi-person"></i> PERDORUES
-                            </span>
-                        }
-
-                        <span class="d-none d-sm-inline text-secondary small me-1">
-                            @context.User.Identity?.Name
-                        </span>
-
-                        <form action="account/logout" method="post" class="m-0">
-                            <AntiforgeryToken />
-                            <button type="submit" class="btn btn-outline-custom btn-sm">
-                                <i class="bi bi-box-arrow-right"></i> Dalje
-                            </button>
-                        </form>
-                    </div>
-                </Authorized>
-                <NotAuthorized>
-                    <div class="d-flex align-items-center gap-2">
-                        <span class="role-badge role-badge-visitor d-none d-md-inline">
-                            <i class="bi bi-eye"></i> VIZITOR
-                        </span>
-                        <a href="account/login" class="btn btn-outline-custom btn-sm">
-                            <i class="bi bi-box-arrow-in-right"></i> Hyrje
-                        </a>
-                        <a href="account/register" class="btn btn-gradient btn-sm">
-                            <i class="bi bi-person-plus-fill"></i> Regjistrim
-                        </a>
-                    </div>
-                </NotAuthorized>
-            </AuthorizeView>
+            <button type="button"
+                    class="navbar-toggler @(isMenuOpen ? "is-open" : "")"
+                    aria-label="@(isMenuOpen ? "Mbyll menunë" : "Hap menunë")"
+                    aria-expanded="@isMenuOpen"
+                    @onclick="ToggleMenu">
+                <span class="navbar-toggler-bar"></span>
+                <span class="navbar-toggler-bar"></span>
+                <span class="navbar-toggler-bar"></span>
+            </button>
         </div>
-    </div>
-</header>
+
+        <div class="navbar-mobile-panel @(isMenuOpen ? "is-open" : "")" aria-hidden="@(!isMenuOpen)">
+
+            <nav class="navbar-mobile-nav" aria-label="Navigimi mobil">
+                <NavLinks OnNavigate="CloseMenu" MobileLayout="true" />
+            </nav>
+
+            <div class="navbar-auth navbar-auth-mobile">
+                <AuthActions MobileLayout="true" OnAction="CloseMenu" />
+            </div>
+        </div>
+
+        @if (isMenuOpen)
+        {
+            <button type="button" class="navbar-backdrop" aria-label="Mbyll menunë" @onclick="CloseMenu"></button>
+        }
+    </header>
+</div>
+
+@code {
+    private bool isMenuOpen;
+    private string searchQuery = string.Empty;
+
+    private void ToggleMenu() => isMenuOpen = !isMenuOpen;
+
+    private void CloseMenu() => isMenuOpen = false;
+
+    private void HandleSearchSubmit()
+    {
+        if (!string.IsNullOrWhiteSpace(searchQuery))
+        {
+            Navigation.NavigateTo($"books?q={Uri.EscapeDataString(searchQuery)}");
+            CloseMenu();
+        }
+    }
+
+    private void ClearSearch()
+    {
+        searchQuery = string.Empty;
+    }
+}
+

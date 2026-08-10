@@ -227,7 +227,6 @@ C:\Users\User\OneDrive\Desktop\Projekte\Web Project\LibraryCatalog\LibraryCatalo
 C:\Users\User\OneDrive\Desktop\Projekte\Web Project\LibraryCatalog\LibraryCatalog\obj\Debug\net10.0\compressed\nezrqnk58p-{0}-muycvpuwrr-muycvpuwrr.gz
 C:\Users\User\OneDrive\Desktop\Projekte\Web Project\LibraryCatalog\LibraryCatalog\obj\Debug\net10.0\compressed\v0zgfp0y55-{0}-87fc7y1x7t-87fc7y1x7t.gz
 C:\Users\User\OneDrive\Desktop\Projekte\Web Project\LibraryCatalog\LibraryCatalog\obj\Debug\net10.0\compressed\yfc7ypekbg-{0}-mlv21k5csn-mlv21k5csn.gz
-C:\Users\User\OneDrive\Desktop\Projekte\Web Project\LibraryCatalog\LibraryCatalog\obj\Debug\net10.0\compressed\sqhvelyf70-{0}-pc1n47kf82-pc1n47kf82.gz
 C:\Users\User\OneDrive\Desktop\Projekte\Web Project\LibraryCatalog\LibraryCatalog\bin\Debug\net10.0\Microsoft.OpenApi.dll
 C:\Users\User\OneDrive\Desktop\Projekte\Web Project\LibraryCatalog\LibraryCatalog\bin\Debug\net10.0\Swashbuckle.AspNetCore.Swagger.dll
 C:\Users\User\OneDrive\Desktop\Projekte\Web Project\LibraryCatalog\LibraryCatalog\bin\Debug\net10.0\Swashbuckle.AspNetCore.SwaggerGen.dll
@@ -273,3 +272,4 @@ C:\Users\User\OneDrive\Desktop\Projekte\Web Project\LibraryCatalog\LibraryCatalo
 C:\Users\User\OneDrive\Desktop\Projekte\Web Project\LibraryCatalog\LibraryCatalog\obj\Debug\net10.0\LibraryCatalog.sourcelink.json
 C:\Users\User\OneDrive\Desktop\Projekte\Web Project\LibraryCatalog\LibraryCatalog\obj\Debug\net10.0\compressed\a3ruggqw6d-{0}-f7fxoh55ae-f7fxoh55ae.gz
 C:\Users\User\OneDrive\Desktop\Projekte\Web Project\LibraryCatalog\LibraryCatalog\obj\Debug\net10.0\compressed\ujp6el253i-{0}-68qhiysw0j-68qhiysw0j.gz
+C:\Users\User\OneDrive\Desktop\Projekte\Web Project\LibraryCatalog\LibraryCatalog\obj\Debug\net10.0\compressed\sqhvelyf70-{0}-8ezo8qrs7c-8ezo8qrs7c.gz

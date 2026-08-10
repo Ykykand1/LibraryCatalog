@@ -1,0 +1,171 @@
+@page "/admin/users"
+@using System.Security.Claims
+@using LibraryCatalog.Data
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Identity
+@attribute [Authorize(Roles = "Admin")]
+@rendermode InteractiveServer
+@inject UserManager<ApplicationUser> UserManager
+@inject AuthenticationStateProvider AuthStateProvider
+
+<PageTitle>Menaxhimi i Përdoruesve - LibraryCatalog</PageTitle>
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+    <div>
+        <h2 class="fw-bold mb-1"><i class="bi bi-shield-lock text-gradient me-2"></i>Menaxhimi i Përdoruesve</h2>
+        <p class="text-secondary small mb-0">Shiko dhe ndrysho rolet e përdoruesve të regjistruar.</p>
+    </div>
+</div>
+
+@if (errorMessage is not null)
+{
+    <div class="alert alert-danger d-flex align-items-center gap-2 mb-4">
+        <i class="bi bi-exclamation-triangle-fill fs-5"></i>
+        <span>@errorMessage</span>
+    </div>
+}
+
+@if (usersWithRoles is null)
+{
+    <div class="text-center py-5">
+        <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Duke ngarkuar...</span>
+        </div>
+        <p class="text-secondary mt-2">Duke ngarkuar përdoruesit...</p>
+    </div>
+}
+else if (!usersWithRoles.Any())
+{
+    <div class="glass-card text-center py-5 px-4">
+        <i class="bi bi-people display-3 text-muted mb-3 d-block"></i>
+        <h4 class="fw-bold mb-2">Nuk ka përdorues</h4>
+        <p class="text-secondary mb-0">Nuk u gjet asnjë përdorues i regjistruar.</p>
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table-custom">
+            <thead>
+                <tr>
+                    <th>Email</th>
+                    <th>Roli Aktual</th>
+                    <th class="text-end">Veprime</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var (user, role) in usersWithRoles)
+                {
+                    <tr>
+                        <td class="fw-semibold text-white">
+                            <i class="bi bi-envelope me-2 text-indigo" style="color: #818cf8;"></i>@user.Email
+                        </td>
+                        <td>
+                            @if (role == "Admin")
+                            {
+                                <span class="role-badge role-badge-admin">
+                                    <i class="bi bi-shield-fill-check"></i> Admin
+                                </span>
+                            }
+                            else if (role == "Guest")
+                            {
+                                <span class="role-badge role-badge-guest">
+                                    <i class="bi bi-person-check-fill"></i> Guest
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="role-badge role-badge-visitor">@role</span>
+                            }
+                        </td>
+                        <td class="text-end">
+                            @if (user.Id == currentUserId)
+                            {
+                                <span class="text-secondary small">
+                                    <i class="bi bi-lock-fill me-1"></i>Nuk mund të ndryshoni rolin tuaj
+                                </span>
+                            }
+                            else if (role is "Admin" or "Guest")
+                            {
+                                <button type="button"
+                                        class="btn btn-outline-custom btn-sm"
+                                        disabled="@isUpdating"
+                                        @onclick="() => ToggleRoleAsync(user, role)">
+                                    <i class="bi bi-arrow-left-right me-1"></i>Ndrysho rol
+                                </button>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@code {
+    private List<(ApplicationUser User, string Role)>? usersWithRoles;
+    private string? currentUserId;
+    private string? errorMessage;
+    private bool isUpdating;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await AuthStateProvider.GetAuthenticationStateAsync();
+        currentUserId = authState.User.FindFirstValue(ClaimTypes.NameIdentifier);
+        await LoadUsers();
+    }
+
+    private async Task LoadUsers()
+    {
+        errorMessage = null;
+        var users = UserManager.Users.ToList();
+        var result = new List<(ApplicationUser User, string Role)>();
+
+        foreach (var user in users)
+        {
+            var roles = await UserManager.GetRolesAsync(user);
+            var role = roles.FirstOrDefault() ?? "Pa Role";
+            result.Add((user, role));
+        }
+
+        usersWithRoles = result;
+    }
+
+    private async Task ToggleRoleAsync(ApplicationUser user, string currentRole)
+    {
+        if (user.Id == currentUserId)
+            return;
+
+        errorMessage = null;
+        isUpdating = true;
+
+        try
+        {
+            var newRole = currentRole == "Admin" ? "Guest" : "Admin";
+
+            var removeResult = await UserManager.RemoveFromRoleAsync(user, currentRole);
+            if (!removeResult.Succeeded)
+            {
+                errorMessage = string.Join(" ", removeResult.Errors.Select(e => e.Description));
+                return;
+            }
+
+            var addResult = await UserManager.AddToRoleAsync(user, newRole);
+            if (!addResult.Succeeded)
+            {
+                errorMessage = string.Join(" ", addResult.Errors.Select(e => e.Description));
+                return;
+            }
+
+            await LoadUsers();
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Gabim gjatë ndryshimit të rolit: {ex.Message}";
+        }
+        finally
+        {
+            isUpdating = false;
+        }
+    }
+}
