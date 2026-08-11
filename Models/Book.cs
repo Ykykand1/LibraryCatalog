@@ -1,6 +1,7 @@
 // Models/Author.cs
 using System.ComponentModel.DataAnnotations;
 using System.Text.Json.Serialization;
+using LibraryCatalog.Validation;
 
 namespace LibraryCatalog.Models;
 
@@ -14,6 +15,7 @@ public class Book
     [Required, StringLength(20)]
     public string Isbn { get; set; } = string.Empty;
 
+    [MaxCurrentYear]
     public int PublishedYear { get; set; }
 
     [StringLength(50)]

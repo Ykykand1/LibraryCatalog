@@ -8,11 +8,11 @@
 @inject IFavouriteBookRepository FavouriteRepo
 @inject AuthenticationStateProvider AuthStateProvider
 
-<PageTitle>Favoritet e Mia - LibraryCatalog</PageTitle>
+<PageTitle>Preferencat e Mia - LibraryCatalog</PageTitle>
 
 <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
     <div>
-        <h2 class="fw-bold mb-1"><i class="bi bi-heart-fill text-gradient me-2"></i>Favoritet e Mia</h2>
+        <h2 class="fw-bold mb-1"><i class="bi bi-heart-fill text-gradient me-2"></i>Preferuarat e Mia</h2>
         <p class="text-secondary small mb-0">Librat që keni shënuar si të preferuar.</p>
     </div>
 
@@ -42,7 +42,7 @@ else if (!favoriteBooks.Any())
 {
     <div class="glass-card text-center py-5 px-4">
         <i class="bi bi-heart display-3 text-muted mb-3 d-block"></i>
-        <h4 class="fw-bold mb-2">Nuk keni favorit ende</h4>
+        <h4 class="fw-bold mb-2">Nuk keni favourite ende</h4>
         <p class="text-secondary mb-3">Shkoni te katalogu i librave dhe shtoni libra te preferuar duke klikuar ikonën e zemrës.</p>
         <a href="/books" class="btn btn-gradient btn-sm">
             <i class="bi bi-book me-1"></i> Shiko Librat

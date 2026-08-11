@@ -6,39 +6,49 @@ namespace LibraryCatalog.Repositories;
 
 public class AuthorRepository : IAuthorRepository
 {
-    private readonly LibraryCatalogContext _context;
-    public AuthorRepository(LibraryCatalogContext context)
+    private readonly IDbContextFactory<LibraryCatalogContext> _context;
+    public AuthorRepository(IDbContextFactory<LibraryCatalogContext> context)
     {
         _context = context;
     }
     
     public async Task<List<Author>> GetAllAsync()
-    => await _context.Authors.Include(a => a.Books)
-        .ToListAsync();
-    
-    public async Task<Author?>  GetByIdAsync(int id)
-    => await _context.Authors.Include(a => a.Books)
-    .FirstOrDefaultAsync(a => a.Id == id);
+    {
+        await using var context = await _context.CreateDbContextAsync();
+        return await context.Authors
+            .Include(a => a.Books)
+            .ToListAsync();
+    }
+
+    public async Task<Author?> GetByIdAsync(int id)
+    {
+        await using var context = await _context.CreateDbContextAsync();
+        return await context.Authors
+            .Include(a => a.Books)
+            .FirstOrDefaultAsync(a => a.Id == id);
+    }
 
     public async Task AddAsync(Author author)
     {
-        _context.Authors.Add(author);
-        await _context.SaveChangesAsync();
+        await using var context = await _context.CreateDbContextAsync();
+        context.Authors.Add(author);
+        await context.SaveChangesAsync();
     }
 
     public async Task UpdateAsync(Author author)
     {
-        _context.Authors.Update(author);
-        await _context.SaveChangesAsync();
+        await using var context = await _context.CreateDbContextAsync();
+        context.Authors.Update(author);
+        await context.SaveChangesAsync();
     }
-    
-    
+
     public async Task DeleteAsync(int id)
     {
-        var author = await _context.Authors
-            .Include(a => a.Books)   
+        await using var context = await _context.CreateDbContextAsync();
+        var author = await context.Authors
+            .Include(a => a.Books)
             .FirstOrDefaultAsync(a => a.Id == id);
-        
+
         if (author is not null)
         {
             var activeBooks = author.Books.Count(b => !b.IsDeleted);
@@ -47,9 +57,12 @@ public class AuthorRepository : IAuthorRepository
                 throw new InvalidOperationException(
                     $"Cannot delete author '{author.Name}' - {activeBooks} book(s) refer to this author.");
             }
+
             author.IsDeleted = true;
-            author.UpdatedAt =  DateTime.UtcNow;
-            await _context.SaveChangesAsync();
+            author.UpdatedAt = DateTime.UtcNow;
+            await context.SaveChangesAsync();
         }
     }
+    
+    
 }

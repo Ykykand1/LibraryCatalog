@@ -24,7 +24,7 @@ public class BooksController : ControllerBase
     }
 
     // GET: api/books/id
-    [HttpGet("{id}")]
+    [HttpGet("get-book/{id}")]
     public async Task<ActionResult<Book>> GetById(int id)
     {
         var book = await _bookRepository.GetByIdAsync(id);
@@ -50,13 +50,15 @@ public class BooksController : ControllerBase
         if (id != book.Id)
             return BadRequest("ID në URL nuk përputhet me ID e librit.");
 
-        var existing = await _bookRepository.GetByIdAsync(id);
+        var existing = await _bookRepository.GetByIdIncludingDeletedAsync(id);
         if (existing is null)
             return NotFound();
 
         await _bookRepository.UpdateAsync(book);
         return NoContent();
     }
+    
+    
 
     // DELETE: api/books/5
     [HttpDelete("{id}")]
@@ -69,4 +71,6 @@ public class BooksController : ControllerBase
         await _bookRepository.DeleteAsync(id);
         return NoContent();
     }
+    
+    
 }
