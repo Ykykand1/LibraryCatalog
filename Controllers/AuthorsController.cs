@@ -35,7 +35,7 @@ public class AuthorsController : ControllerBase
     //metoda dhe endpointi
     [HttpGet("search")]
     //FromQuery strg name -> merr name nga query string Url
-    //ActionResult kthen nje ose disa kod HTTPz
+    //ActionResult kthen nje ose disa kod HTTP
     public async Task<ActionResult<List<Author>>> Search([FromQuery] string name)
     {
         var authors = await _authorRepository.GetAllAsync();
