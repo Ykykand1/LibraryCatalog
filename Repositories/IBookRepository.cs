@@ -8,6 +8,8 @@ public interface IBookRepository
     Task<List<Book>> GetAllAsync();
     //merr librin sipas id
     Task<Book?> GetByIdAsync(int id);
+    //perdoret per te injoruar query filter
+    Task<Book?> GetByIdIncludingDeletedAsync(int id);
     //shton nje liber
     Task AddAsync(Book book);
     //perditeson te dhenat e librit

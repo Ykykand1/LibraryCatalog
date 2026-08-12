@@ -12,9 +12,13 @@
         .AddInteractiveServerComponents();
 
     var connString = builder.Configuration.GetConnectionString("LibraryCatalog");
-    builder.Services.AddDbContext<LibraryCatalogContext>(options =>
+    builder.Services.AddDbContextFactory<LibraryCatalogContext>(options =>
         options.UseSqlServer(connString));
 
+    builder.Services.AddScoped<LibraryCatalogContext>(sp =>
+        //IDbContextFactory krijon instanca te reja te DbConetext kur te kerkosh 
+        sp.GetRequiredService<IDbContextFactory<LibraryCatalogContext>>().CreateDbContext());
+    
     //shtojme ApplicationUser
     builder.Services.AddIdentity<ApplicationUser,IdentityRole>(options => options.SignIn.
          RequireConfirmedAccount = false)
@@ -32,6 +36,8 @@
 
     builder.Services.AddRazorPages();
 
+    
+    //AddScoped regjistron sherbimin qe krijohen vetem nje here per cdo request HTTP    
     //shtojme BookRepository dhe IBookRepository 
     builder.Services.AddScoped<IBookRepository , BookRepository>();
     //shtojme AuthorRepository dhe IAuthorRepository
