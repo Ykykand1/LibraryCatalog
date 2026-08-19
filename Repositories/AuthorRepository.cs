@@ -63,6 +63,13 @@ public class AuthorRepository : IAuthorRepository
             await context.SaveChangesAsync();
         }
     }
+
+    public async Task<Author?> GetByNameAsync(string name)
+    {
+        await using var context = await _context.CreateDbContextAsync();
+        return await context.Authors
+                //kthen objektin e pare me emrin e dhene
+            .FirstOrDefaultAsync(a => a.Name.ToLower() == name.ToLower());
+    }
     
-    
-}
+}   

@@ -1,6 +1,6 @@
-// Models/Author.cs
+// Models/Book.cs
 using System.ComponentModel.DataAnnotations;
-using System.Text.Json.Serialization;
+using System.ComponentModel.DataAnnotations.Schema;
 using LibraryCatalog.Validation;
 
 namespace LibraryCatalog.Models;
@@ -20,11 +20,13 @@ public class Book
 
     [StringLength(50)]
     public string? Genre { get; set; }
-
-    [Required]
+    
     public int AuthorId { get; set; }
-
-    [JsonIgnore]
+    
+    //nuk implementohet ne db vetem ne kode
+    [NotMapped]
+    public string? AuthorName { get; set; }
+    
     public Author? Author { get; set; }
     
     public DateTime CreatedAt  { get; set; }

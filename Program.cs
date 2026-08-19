@@ -18,6 +18,8 @@
     builder.Services.AddScoped<LibraryCatalogContext>(sp =>
         //IDbContextFactory krijon instanca te reja te DbConetext kur te kerkosh 
         sp.GetRequiredService<IDbContextFactory<LibraryCatalogContext>>().CreateDbContext());
+
+    // builder.Services.AddSqlServer<LibraryCatalogContext>(connString);
     
     //shtojme ApplicationUser
     builder.Services.AddIdentity<ApplicationUser,IdentityRole>(options => options.SignIn.

@@ -40,7 +40,13 @@ public class LibraryCatalogContext : IdentityDbContext<ApplicationUser>
         builder.Entity<FavouriteBook>().HasQueryFilter(f => !f.Book!.IsDeleted);
         //kontrollojme nqs libri eshte bere tashme favourite 
         builder.Entity<FavouriteBook>()
+            //per cdo fBook krijojme id useri dhe libri
             .HasIndex(f => new {f.UserId , f.BookId})
+            .IsUnique();
+        
+        //implementimi i atributit unique per emrin e autorit 
+        builder.Entity<Author>()
+            .HasIndex(a => a.Name)
             .IsUnique();
     }
     

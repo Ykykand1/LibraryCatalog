@@ -16,4 +16,8 @@ public interface IBookRepository
     Task UpdateAsync(Book book);
     //fshine nje liber sipas id
     Task DeleteAsync(int id);
+    //kthen librat e autorit sipas id se autorit
+    Task<List<Book>> GetByAuthorIdAsync(int authorId);
+    //kthen librat me kontekst
+    Task<Book?> GetByContextByIdAsync(int id);
 }

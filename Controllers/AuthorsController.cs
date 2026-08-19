@@ -1,4 +1,5 @@
 using LibraryCatalog.Models;
+using LibraryCatalog.Models.AuthorDTO;
 using LibraryCatalog.Repositories;
 using Microsoft.AspNetCore.Mvc;
 
@@ -15,56 +16,78 @@ public class AuthorsController : ControllerBase
         _authorRepository = authorRepository;
     }
 
-    [HttpGet]
-    public async Task<ActionResult<List<Author>>> GetAll()
+    [HttpGet("all-authors")]
+    public async Task<ActionResult<List<GetAuthorDto>>> GetAll()
     {
         var authors = await _authorRepository.GetAllAsync();
-        return Ok(authors);
+        var result = new List<GetAuthorDto>();
+        foreach (var author in authors)
+        {
+            var dtoAuthor = new GetAuthorDto
+            {
+                Id = author.Id,
+                Name = author.Name,
+                CreatedAt = author.CreatedAt,
+                UpdatedAt = author.UpdatedAt
+            };
+            result.Add(dtoAuthor);
+        }
+        return Ok(result);
     }
 
-    [HttpGet("{id}")]
-    public async Task<ActionResult<Author>> GetById(int id)
+    [HttpGet("author/{id}")]
+    public async Task<ActionResult<GetAuthorDto>> GetById(int id)
     {
         var author = await _authorRepository.GetByIdAsync(id);
         if (author is null)
             return NotFound();
 
-        return Ok(author);
+        var dtoAuthor = new GetAuthorDto
+        {
+            Id = author.Id,
+            Name = author.Name,
+            CreatedAt = author.CreatedAt,
+            UpdatedAt = author.UpdatedAt
+        };
+        return Ok(dtoAuthor);
     }
     
-    //metoda dhe endpointi
-    [HttpGet("search")]
-    //FromQuery strg name -> merr name nga query string Url
-    //ActionResult kthen nje ose disa kod HTTP
-    public async Task<ActionResult<List<Author>>> Search([FromQuery] string name)
-    {
-        var authors = await _authorRepository.GetAllAsync();
-        var matches = authors
-                //OrdinalIgnoreCase - injoron dallimin e shkrimeve
-            .Where(a => a.Name.Contains(name , StringComparison.OrdinalIgnoreCase))
-            .ToList();
-        return Ok(matches);
-    }
 
-    [HttpPost]
-    public async Task<ActionResult> Create([FromBody] Author author)
+    [HttpPost("create-author")]
+    public async Task<ActionResult> Create([FromBody] CreateAuthorDto authorDto)
     {
-        author.Id = 0;
+        var author = new Author
+        {
+           Name = authorDto.Name,
+           CreatedAt = DateTime.UtcNow,
+           UpdatedAt = DateTime.UtcNow,
+           IsDeleted = false,
+        };
+        
         await _authorRepository.AddAsync(author);
-        return CreatedAtAction(nameof(GetById), new { id = author.Id }, author);
+
+        var response = new GetAuthorDto
+        {
+            Id = author.Id,
+            Name = author.Name,
+            CreatedAt = author.CreatedAt,
+            UpdatedAt = author.UpdatedAt
+        };
+        
+        return CreatedAtAction(nameof(GetById), new { id = response.Id }, response);
     }
 
-    [HttpPut("{id}")]
-    public async Task<ActionResult> Update(int id, [FromBody] Author author)
+    [HttpPut("update/{id}")]
+    public async Task<ActionResult> Update(int id, [FromBody] UpdateAuthorDto authorDto)
     {
-        if (id != author.Id)
-            return BadRequest("ID në URL nuk përputhet me ID e autorit.");
-
-        var existing = await _authorRepository.GetByIdAsync(id);
-        if (existing is null)
+        var existingAuthor = await _authorRepository.GetByIdAsync(id);
+        if (existingAuthor is null)
             return NotFound();
+        
+        existingAuthor.Name = authorDto.Name;
+        existingAuthor.UpdatedAt = DateTime.UtcNow;
 
-        await _authorRepository.UpdateAsync(author);
+        await _authorRepository.UpdateAsync(existingAuthor);
         return NoContent();
     }
 
