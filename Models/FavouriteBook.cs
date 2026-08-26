@@ -14,5 +14,5 @@ public class FavouriteBook
     
     public Book? Book { get; set; }
     
-    public ApplicationUser? AplplicationUser { get; set; }
+    public ApplicationUser? ApplicationUser { get; set; }
 }

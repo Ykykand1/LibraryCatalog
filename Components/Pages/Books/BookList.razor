@@ -196,8 +196,24 @@ else
     </div>
 }
 
+@if (books is not null && totalPages > 0)
+{
+    <nav class="d-flex justify-content-center align-items-center gap-3 mt-4" aria-label="Navigimi i faqeve">
+        <button type="button" class="btn btn-outline-custom" @onclick="PreviousPage" disabled="@(currentPage == 1)">
+            <i class="bi bi-chevron-left me-1"></i> Faqja e mëparshme
+        </button>
+        <span class="text-secondary small">Faqja @currentPage nga @totalPages</span>
+        <button type="button" class="btn btn-outline-custom" @onclick="NextPage" disabled="@(currentPage == totalPages)">
+            Faqja tjetër <i class="bi bi-chevron-right ms-1"></i>
+        </button>
+    </nav>
+}
+
 @code {
     private List<Book>? books;
+    private int currentPage = 1;
+    private int totalPages;
+    private const int PageSize = 10;
     private string searchTerm = string.Empty;
     private bool isGridView = true;
     private string? errorMessage;
@@ -217,8 +233,30 @@ else
 
     private async Task LoadBooks()
     {
-        books = await BookRepo.GetAllAsync();
+        var (pagedBooks, totalCount) = await BookRepo.GetPagedAsync(currentPage, PageSize);
+        books = pagedBooks;
+        totalPages = (int)Math.Ceiling(totalCount / (double)PageSize);
         await LoadFavouriteStates();
+    }
+
+    private async Task PreviousPage()
+    {
+        if (currentPage == 1)
+            return;
+
+        currentPage--;
+        await LoadBooks();
+        StateHasChanged();
+    }
+
+    private async Task NextPage()
+    {
+        if (currentPage == totalPages)
+            return;
+
+        currentPage++;
+        await LoadBooks();
+        StateHasChanged();
     }
 
     private async Task LoadFavouriteStates()

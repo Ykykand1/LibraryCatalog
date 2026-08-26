@@ -1,6 +1,7 @@
 using LibraryCatalog.Models;
 using LibraryCatalog.Models.BookDTO;
 using LibraryCatalog.Repositories;
+using LibraryCatalog.Services;
 using Microsoft.AspNetCore.Mvc;
 
 namespace LibraryCatalog.Controllers;
@@ -9,105 +10,41 @@ namespace LibraryCatalog.Controllers;
 [Route("api/[controller]")]
 public class BooksController : ControllerBase
 {
-    private readonly IBookRepository _bookRepository;
-    private readonly IAuthorRepository _authorRepository;
+    private readonly IBookService _bookService;
+  
 
-    public BooksController(IBookRepository bookRepository , IAuthorRepository authorRepository)
+    public BooksController(IBookService bookService)
     {
-        _bookRepository = bookRepository;
-        _authorRepository = authorRepository;
+        _bookService = bookService;
     }
     
+    //POST
     [HttpPost("create-book")]
     public async Task<ActionResult> Create([FromBody] CreateBookDto book)
     {
-        var author = await _authorRepository.GetByNameAsync(book.AuthorName);
-        if (author is null)
-            return BadRequest($"Autori '{book.AuthorName}' nuk ekziston.");
-
-        var createBook = new Book
-        {
-            Title = book.Title,
-            AuthorId = author.Id,
-            Genre = book.Genre,
-            Isbn = book.Isbn,
-            PublishedYear = book.PublishedYear,
-            CreatedAt = DateTime.UtcNow,
-            UpdatedAt = DateTime.UtcNow,
-            IsDeleted = false,
-        };
-
-        await _bookRepository.AddAsync(createBook);
-
-        var response = new GetBookDto
-        {
-            Id = createBook.Id,
-            Title = createBook.Title,
-            Isbn = createBook.Isbn,
-            PublishedYear = createBook.PublishedYear,
-            Genre = createBook.Genre,
-            AuthorName = author.Name,
-            CreatedAt = createBook.CreatedAt,
-            UpdatedAt = createBook.UpdatedAt,
-        };
-
-        return CreatedAtAction(nameof(GetById), new { id = createBook.Id }, response);
+       var result = await _bookService.CreateAsync(book);
+       if (!result.Success)
+           return BadRequest(result.ErrorMessage);
+       
+       return  CreatedAtAction(nameof(GetById) , new { id = result.Data!.Id }, result.Data);
     }
     
     // GET: api/books
     [HttpGet("all-books")]
-    public async Task<ActionResult<List<GetBookDto>>> GetAll()
+    public async Task<ActionResult<PagedResult<GetBookDto>>> GetAll([FromQuery] int pageNumber = 1 , [FromQuery] int pageSize = 10)
     {
-        var books = await _bookRepository.GetAllAsync();
-        var result = new List<GetBookDto>();
-        foreach (var book in books)
-        {
-            var author =  await _authorRepository.GetByIdAsync(book.AuthorId);
-            if (author is null)
-               return NotFound();
-            
-            var dtoBook = new GetBookDto
-            {
-                Id = book.Id,
-                Title = book.Title,
-                Isbn = book.Isbn,
-                AuthorName = author.Name,
-                Genre = book.Genre,
-                PublishedYear = book.PublishedYear,
-                CreatedAt = book.CreatedAt,
-                UpdatedAt = book.UpdatedAt,
-            };
-            result.Add(dtoBook);
-        }
-        return Ok(result);
+        var result = await _bookService.GetAllAsync(pageNumber, pageSize);
+        return Ok(result.Data);
     }
 
 
     [HttpGet("by-author-name/{authorName}")]
     public async Task<ActionResult<List<GetBookDto>>> GetByAuthorName(string authorName)
     {
-        var author = await _authorRepository.GetByNameAsync(authorName);
-        if (author is null)
-            return NotFound($"Autori '{authorName}' nuk ekziston.");
-        
-        var books = await _bookRepository.GetByAuthorIdAsync(author.Id);
-        var result = new List<GetBookDto>();
-        foreach (var book in books)
-        {
-            var dtoBook = new GetBookDto
-            {
-                Id = book.Id,
-                Title = book.Title,
-                Isbn = book.Isbn,
-                Genre = book.Genre, 
-                PublishedYear = book.PublishedYear,
-                AuthorName = author.Name,
-                CreatedAt = book.CreatedAt,
-                UpdatedAt = book.UpdatedAt,
-            };
-            result.Add(dtoBook);
-        }
-        return Ok(result);
+        var result = await _bookService.GetByAuthorNameAsync(authorName);
+        if(!result.Success)
+            return BadRequest(result.ErrorMessage);
+        return Ok(result.Data);
     }
     
     
@@ -115,28 +52,11 @@ public class BooksController : ControllerBase
     [HttpGet("{id}")]
     public async Task<ActionResult<GetBookDto>> GetById(int id)
     {
-        var book = await _bookRepository.GetByIdAsync(id);
-        if (book is null)
-            return NotFound();
+        var result = await _bookService.GetByIdAsync(id);
+        if (!result.Success)
+            return NotFound(result.ErrorMessage);
         
-        var author =  await _authorRepository.GetByIdAsync(book.AuthorId);
-        if (author is null)
-            return NotFound();
-
-        var dtoBook = new GetBookDto
-        {
-           Id = book.Id,
-           Title = book.Title,
-           Isbn = book.Isbn,
-           PublishedYear = book.PublishedYear,
-           Genre = book.Genre,
-           AuthorName = author.Name,
-           CreatedAt = book.CreatedAt,
-           UpdatedAt = book.UpdatedAt,
-           
-        };
-
-        return Ok(dtoBook);
+        return Ok(result.Data);
     }
 
   
@@ -144,23 +64,9 @@ public class BooksController : ControllerBase
     [HttpPut("{id}")]
     public async Task<ActionResult> Update(int id, [FromBody] UpdateBookDto dto)
     {
-        var existingBook = await _bookRepository.GetByIdAsync(id);
-        if (existingBook is null)
-            return NotFound();  
-
-        var author = await _authorRepository.GetByIdAsync(existingBook.AuthorId);
-        if (author is null)
-            return NotFound();
-        
-        existingBook.Title = dto.Title;
-        existingBook.Isbn = dto.Isbn;
-        existingBook.PublishedYear = dto.PublishedYear;
-        existingBook.Genre = dto.Genre;
-        existingBook.AuthorName = dto.AuthorName;
-        existingBook.UpdatedAt = DateTime.UtcNow;
-        
-        
-        await _bookRepository.UpdateAsync(existingBook);
+        var  result = await _bookService.UpdateAsync(id, dto);
+        if (!result.Success)
+            return BadRequest(result.ErrorMessage);
         return NoContent();
     }
     
@@ -170,25 +76,11 @@ public class BooksController : ControllerBase
     [HttpDelete("{id}")]
     public async Task<ActionResult> Delete(int id)
     {
-        var existing = await _bookRepository.GetByIdAsync(id);
-        if (existing is null)
-            return NotFound();
-
-        await _bookRepository.DeleteAsync(id);
+        var result = await _bookService.DeleteAsync(id);
+        if (!result.Success)
+            return BadRequest(result.ErrorMessage);
         return NoContent();
     }
-    
-   
-    
-    // // DELETE: api/books/5
-    // [HttpGet("context/{id}")]
-    // public async Task<ActionResult> GetByContext(int id)
-    // {
-    //     var existing = await _bookRepository.GetByContextByIdAsync(id);
-    //     if(existing is null)
-    //         return NotFound();
-    //     return Ok(existing);
-    // }
-    
+        
     
 }

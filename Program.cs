@@ -1,6 +1,7 @@
     using LibraryCatalog.Components;
     using LibraryCatalog.Data;
     using LibraryCatalog.Repositories;
+    using LibraryCatalog.Services;
     using Microsoft.AspNetCore.Identity;
     using Microsoft.EntityFrameworkCore;
 
@@ -46,6 +47,9 @@
     builder.Services.AddScoped<IAuthorRepository, AuthorRepository>();
     //shtojme FavouriteBookRepository , IFavouriteBookRepository
     builder.Services.AddScoped<IFavouriteBookRepository, FavouriteBookRepository>();
+
+    builder.Services.AddScoped<IAuthorService  , AuthorService>();
+    builder.Services.AddScoped<IBookService, BookService>();
     
     builder.Services.AddCascadingAuthenticationState();
 

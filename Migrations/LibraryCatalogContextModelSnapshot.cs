@@ -169,7 +169,7 @@ namespace LibraryCatalog.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<string>("AplplicationUserId")
+                    b.Property<string>("ApplicationUserId")
                         .HasColumnType("nvarchar(450)");
 
                     b.Property<int>("BookId")
@@ -184,7 +184,7 @@ namespace LibraryCatalog.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("AplplicationUserId");
+                    b.HasIndex("ApplicationUserId");
 
                     b.HasIndex("BookId");
 
@@ -340,9 +340,9 @@ namespace LibraryCatalog.Migrations
 
             modelBuilder.Entity("LibraryCatalog.Models.FavouriteBook", b =>
                 {
-                    b.HasOne("LibraryCatalog.Data.ApplicationUser", "AplplicationUser")
+                    b.HasOne("LibraryCatalog.Data.ApplicationUser", "ApplicationUser")
                         .WithMany()
-                        .HasForeignKey("AplplicationUserId");
+                        .HasForeignKey("ApplicationUserId");
 
                     b.HasOne("LibraryCatalog.Models.Book", "Book")
                         .WithMany()
@@ -350,7 +350,7 @@ namespace LibraryCatalog.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("AplplicationUser");
+                    b.Navigation("ApplicationUser");
 
                     b.Navigation("Book");
                 });
